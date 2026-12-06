@@ -16,6 +16,39 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--test-wpf-shutdown") return TestWpfShutdown(args[1]);
+        try { WpfShutdownRuntime.Load(); }
+        catch (Exception ex) { Controller.Log("Biblioteca de WPF: " + ex); return 1; }
+        return Run(args);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int TestWpfShutdown(string cache)
+    {
+        Directory.CreateDirectory(cache);
+        File.WriteAllText(Path.Combine(cache, "ready"), "");
+        string proceed = Path.Combine(cache, "proceed");
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (!File.Exists(proceed))
+        {
+            if (deadline.Elapsed > TimeSpan.FromSeconds(15)) return 2;
+            Thread.Sleep(25);
+        }
+        WpfShutdownRuntime.Load(cache);
+        return RunWpfShutdownTest();
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int RunWpfShutdownTest()
+    {
+        var text = new System.Windows.Media.FormattedText("Night Light Control", System.Globalization.CultureInfo.InvariantCulture,
+            FlowDirection.LeftToRight, new System.Windows.Media.Typeface("Segoe UI"), 12, System.Windows.Media.Brushes.White, 1);
+        return text.Width > 0 ? 0 : 1;
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int Run(string[] args)
+    {
         if (args.Contains("--shutdown")) { Maintenance.RequestExit(); return 0; }
         if (args.Contains("--uninstall-worker")) return Maintenance.UninstallWorker(args);
         if (args.Contains("--uninstall")) return Maintenance.Uninstall(args);

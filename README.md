@@ -1,7 +1,7 @@
 # Night Light Control
 
 Aplicación para Windows 11 x64 que ajusta la Luz nocturna nativa siguiendo una
-curva diaria dibujada por el usuario. Versión preliminar: **0.5.0**.
+curva diaria dibujada por el usuario. Versión preliminar: **0.5.1**.
 
 [Descargas para Windows x64](https://github.com/Esteban-3055/Night-Light-Control/releases)
 · [Compilaciones y comprobaciones](https://github.com/Esteban-3055/Night-Light-Control/actions)
@@ -15,7 +15,7 @@ valores de ejemplo, sin controlar una pantalla física.
 
 ## Uso
 
-Para una instalación normal, descarga **NightLightControl-0.5.0-Setup.exe** desde
+Para una instalación normal, descarga **NightLightControl-0.5.1-Setup.exe** desde
 [las versiones publicadas](https://github.com/Esteban-3055/Night-Light-Control/releases).
 El instalador añade el programa a Inicio y a Aplicaciones instaladas, con un
 desinstalador, y permite crear un acceso en el escritorio. No necesita permisos

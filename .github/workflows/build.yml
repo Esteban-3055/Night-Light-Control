@@ -23,6 +23,9 @@ jobs:
       - name: Build Windows installer
         shell: pwsh
         run: ./scripts/Build-Installer.ps1
+      - name: Test WPF exit with missing temporary DLL
+        shell: pwsh
+        run: ./scripts/Test-WpfShutdown.ps1
       - name: Test installation and removal
         shell: pwsh
         run: ./scripts/Test-Installer.ps1

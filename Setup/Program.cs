@@ -12,6 +12,14 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        try { WpfShutdownRuntime.Load(); }
+        catch (Exception ex) { Controller.Log("Biblioteca de WPF del instalador: " + ex); return 1; }
+        return Run(args);
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int Run(string[] args)
+    {
         bool silent = args.Contains("--silent");
         string Option(string name, string fallback) { int i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback; }
         string directory = Option("--dir", Installation.RegisteredDirectory ?? Installation.DefaultDirectory);

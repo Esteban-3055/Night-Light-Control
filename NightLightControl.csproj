@@ -10,10 +10,19 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PlatformTarget>x64</PlatformTarget>
-    <Version>0.5.0</Version>
+    <Version>0.5.1</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/NightLightControl.ico</ApplicationIcon>
     <DefaultItemExcludes>$(DefaultItemExcludes);output/**;dist/**;research/**;.tools/**;Setup/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup><Compile Remove="tests/**/*.cs" /></ItemGroup>
+  <Target Name="EmbedWpfShutdownRuntime" BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="ResolveRuntimePackAssets"
+          Condition="'$(SelfContained)' == 'true' and '$(RuntimeIdentifier)' == 'win-x64'">
+    <ItemGroup>
+      <_WpfShutdownRuntime Include="@(RuntimePackAsset)" Condition="'%(RuntimePackAsset.Filename)%(RuntimePackAsset.Extension)' == 'vcruntime140_cor3.dll'" />
+      <EmbeddedResource Include="@(_WpfShutdownRuntime)" LogicalName="NightLightControl.WpfShutdownRuntime" WithCulture="false" />
+    </ItemGroup>
+    <Error Condition="'@(_WpfShutdownRuntime)' == ''" Text="The Windows Desktop runtime pack is missing vcruntime140_cor3.dll." />
+  </Target>
 </Project>
