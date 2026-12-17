@@ -43,6 +43,15 @@ public static class Program
     {
         var text = new System.Windows.Media.FormattedText("Night Light Control", System.Globalization.CultureInfo.InvariantCulture,
             FlowDirection.LeftToRight, new System.Windows.Media.Typeface("Segoe UI"), 12, System.Windows.Media.Brushes.White, 1);
+        var methods = typeof(System.Windows.Media.Visual).Assembly.GetType("MS.Win32.Penimc.UnsafeNativeMethods", throwOnError: true)!;
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+        object?[] arguments = [IntPtr.Zero];
+        if (methods.GetMethod("CreateResetEvent", flags)!.Invoke(null, arguments) is not true) return 3;
+        if (methods.GetMethod("DestroyResetEvent", flags)!.Invoke(null, arguments) is not true) return 4;
+        var drawing = new System.Windows.Media.DrawingVisual();
+        using (var context = drawing.RenderOpen()) context.DrawText(text, new Point(0, 0));
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(160, 32, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(drawing);
         return text.Width > 0 ? 0 : 1;
     }
 

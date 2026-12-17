@@ -10,7 +10,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PlatformTarget>x64</PlatformTarget>
-    <Version>0.5.1</Version>
+    <Version>0.5.2</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/NightLightControl.ico</ApplicationIcon>
     <DefaultItemExcludes>$(DefaultItemExcludes);output/**;dist/**;research/**;.tools/**;Setup/**</DefaultItemExcludes>
@@ -20,9 +20,9 @@
           DependsOnTargets="ResolveRuntimePackAssets"
           Condition="'$(SelfContained)' == 'true' and '$(RuntimeIdentifier)' == 'win-x64'">
     <ItemGroup>
-      <_WpfShutdownRuntime Include="@(RuntimePackAsset)" Condition="'%(RuntimePackAsset.Filename)%(RuntimePackAsset.Extension)' == 'vcruntime140_cor3.dll'" />
-      <EmbeddedResource Include="@(_WpfShutdownRuntime)" LogicalName="NightLightControl.WpfShutdownRuntime" WithCulture="false" />
+      <_WpfShutdownRuntime Include="@(RuntimePackAsset)" Condition="$([System.String]::Copy('%(RuntimePackAsset.Filename)').EndsWith('_cor3')) And '%(RuntimePackAsset.Extension)' == '.dll'" />
+      <EmbeddedResource Include="@(_WpfShutdownRuntime)" LogicalName="NightLightControl.WpfShutdownRuntime.%(_WpfShutdownRuntime.Filename)%(_WpfShutdownRuntime.Extension)" WithCulture="false" />
     </ItemGroup>
-    <Error Condition="'@(_WpfShutdownRuntime)' == ''" Text="The Windows Desktop runtime pack is missing vcruntime140_cor3.dll." />
+    <Error Condition="'@(_WpfShutdownRuntime->Count())' != '5'" Text="Expected all five native Windows Desktop WPF libraries." />
   </Target>
 </Project>

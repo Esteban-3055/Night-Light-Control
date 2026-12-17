@@ -1,7 +1,7 @@
-Night Light Control 0.5.1 corrige el fallo 0xe0434352 observado al cerrar la aplicación o su auxiliar durante el apagado de Windows.
+Night Light Control 0.5.2 corrige los avisos de biblioteca no encontrada al utilizar las funciones de entrada de WPF, incluido el fallo de PenImc observado durante cambios de dispositivos.
 
-El programa y el instalador preparan una copia verificada de la biblioteca de WPF en los datos locales de la aplicación. La cargan antes de usar WPF y la mantienen disponible hasta que el proceso termina, aunque la carpeta temporal del ejecutable quede incompleta.
+La aplicación y el instalador mantienen disponibles las cinco bibliotecas nativas de WPF en una carpeta local verificada. La protección anterior ante errores de cierre también se conserva.
 
-La prueba de regresión retira esa biblioteca de una carpeta temporal aislada mientras se ejecuta el programa y comprueba que WPF puede medir texto y salir correctamente.
+La prueba de regresión retira las cinco bibliotecas de la extracción temporal aislada y verifica la creación y liberación de un evento de PenImc, la representación de texto y el cierre del proceso.
 
-Puedes actualizar desde **Actualizaciones** o descargar **NightLightControl-0.5.1-Setup.exe**. La distribución ZIP sigue disponible para uso portable.
+Puedes actualizar desde **Actualizaciones** o descargar **NightLightControl-0.5.2-Setup.exe**. Los perfiles se conservan.

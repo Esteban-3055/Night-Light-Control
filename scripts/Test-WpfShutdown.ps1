@@ -14,15 +14,15 @@ try {
         if ($process.HasExited -or $deadline.Elapsed.TotalSeconds -gt 15) { throw 'WPF probe did not start.' }
         Start-Sleep -Milliseconds 50
     }
-    $dll = @(Get-ChildItem -LiteralPath $extract -Recurse -File -Filter vcruntime140_cor3.dll)
-    if ($dll.Count -ne 1) { throw 'Expected one DLL in the isolated bundle cache.' }
-    Remove-Item -LiteralPath $dll[0].FullName
+    $dll = @(Get-ChildItem -LiteralPath $extract -Recurse -File -Filter '*_cor3.dll')
+    if ($dll.Count -ne 5) { throw 'Expected five WPF DLLs in the isolated bundle cache.' }
+    foreach ($file in $dll) { Remove-Item -LiteralPath $file.FullName }
     New-Item -ItemType File -Path (Join-Path $runtime 'proceed') | Out-Null
     if (!$process.WaitForExit(15000) -or $process.ExitCode -ne 0) { throw 'WPF did not exit cleanly.' }
-    if ((Test-Path -LiteralPath $dll[0].FullName) -or @(Get-ChildItem -LiteralPath $runtime -Recurse -File -Filter vcruntime140_cor3.dll).Count -ne 1) {
+    if (@(Get-ChildItem -LiteralPath $extract -Recurse -File -Filter '*_cor3.dll').Count -ne 0 -or @(Get-ChildItem -LiteralPath $runtime -Recurse -File -Filter '*_cor3.dll').Count -ne 5) {
         throw 'The probe did not exercise the independent WPF runtime cache.'
     }
-    Write-Output 'PASS: WPF text layout and clean exit with an incomplete temporary bundle.'
+    Write-Output 'PASS: WPF pen event, rendering and clean exit without five temporary WPF libraries.'
 }
 finally {
     if ($process) {

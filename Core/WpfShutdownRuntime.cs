@@ -7,20 +7,34 @@ namespace NightLightControl.Core;
 
 public static class WpfShutdownRuntime
 {
-    private const string LibraryName = "vcruntime140_cor3.dll";
+    private static readonly string[] LibraryNames =
+    [
+        "vcruntime140_cor3.dll", "D3DCompiler_47_cor3.dll",
+        "PresentationNative_cor3.dll", "wpfgfx_cor3.dll", "PenImc_cor3.dll"
+    ];
 
     public static void Load(string? cacheRoot = null)
     {
-        using var resource = typeof(WpfShutdownRuntime).Assembly.GetManifestResourceStream("NightLightControl.WpfShutdownRuntime");
-        if (resource == null) return; // Framework-dependent builds use the shared WPF runtime.
+        var assembly = typeof(WpfShutdownRuntime).Assembly;
+        if (Array.Find(assembly.GetManifestResourceNames(), n => n.StartsWith("NightLightControl.WpfShutdownRuntime.", StringComparison.Ordinal)) == null)
+            return; // Framework-dependent builds use the shared WPF runtime.
+        foreach (string library in LibraryNames)
+        {
+            using var resource = assembly.GetManifestResourceStream("NightLightControl.WpfShutdownRuntime." + library)
+                ?? throw new InvalidDataException("Missing embedded WPF library: " + library);
+            LoadLibrary(resource, library, cacheRoot);
+        }
+    }
 
+    private static void LoadLibrary(Stream resource, string library, string? cacheRoot)
+    {
         using var buffer = new MemoryStream();
         resource.CopyTo(buffer);
         byte[] bytes = buffer.ToArray();
         byte[] hash = SHA256.HashData(bytes);
         string folder = Path.Combine(cacheRoot ?? Path.Combine(Settings.Folder, "runtime"), Convert.ToHexString(hash));
         Directory.CreateDirectory(folder);
-        string path = Path.Combine(folder, LibraryName);
+        string path = Path.Combine(folder, library);
 
         if (!Matches(path, hash))
         {
